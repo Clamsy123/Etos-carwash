@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Etos Car Wash App</title>
+<meta name="theme-color" content="#0f172a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#0f172a;color:white;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.app-content{flex:1;overflow-y:auto;padding:0 16px 100px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;will-change:scroll-position}
+.app-content.scrolling .sticker-logo,.app-content.scrolling .top-logo{animation-play-state:paused !important}
+.card{contain:content}
+button,a{cursor:pointer}
+#splash{position:fixed;inset:0;background:#2563eb;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.3s;text-align:center;padding:20px}
+#splash.hide{opacity:0;pointer-events:none}
+#splash h1{font-size:28px;letter-spacing:1px;margin-top:10px}
+.loader{width:120px;height:6px;background:rgba(255,255,255,.3);border-radius:20px;margin-top:18px;overflow:hidden}
+.loader div{height:100%;width:40%;background:white;border-radius:20px;animation:load 1s infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popStar{0%{transform:translateY(0) scale(0);opacity:1}100%{transform:translateY(-140px) scale(1.3);opacity:0}}
+@keyframes popIn{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes bump{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes tuuPop{0%{transform:scale(.5);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1) translateY(-30px);opacity:0}}
+.sticker-logo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #f97316;box-shadow:0 4px 10px rgba(0,0,0,.3);animation:stickerMove 4s ease-in-out infinite;cursor:pointer;background:white;will-change:transform;transform:translateZ(0)}
+@keyframes stickerMove{0%,100%{transform:translateX(-12px) rotate(-3deg)}50%{transform:translateX(12px) rotate(3deg)}}
+.top-logo{width:42px;height:42px;object-fit:cover;border-radius:50%;border:2px solid #f97316;animation:stickerMove 4s ease-in-out infinite;background:white;will-change:transform}
+.splash-logo{width:160px;height:160px;object-fit:cover;border-radius:50%;border:5px solid white;animation:stickerMove 3s ease-in-out infinite;background:white}
+.dev-badge{background:linear-gradient(135deg,#f59e0b,#f97316);color:#000;border-radius:14px;padding:12px;text-align:center;margin-top:12px}
+.dev-footer{text-align:center;padding:18px 10px 6px;color:#64748b;font-size:12px;line-height:1.6}
+.dev-footer b{color:#facc15;font-size:13px}
+.dev-footer .dev-name{color:white;font-weight:800;font-size:14px}
+.fee-box{background:#0f172a;border:2px dashed #f59e0b;border-radius:12px;padding:12px;margin-top:12px}
+.fee-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:#cbd5e1}
+.fee-row.total{border-top:1px solid #334155;margin-top:6px;padding-top:8px;font-size:15px;font-weight:800;color:white}
+.fee-row.total b{color:#22d3ee}
+.fee-note{font-size:11px;color:#f59e0b;text-align:center;margin-top:6px}
+.booking-fee-tag{background:#f59e0b;color:#000;font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;display:inline-block;margin-top:4px}
+.topbar{background:#0f172a;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e293b;flex-shrink:0}
+.topbar h1{font-size:16px}
+.topbar small{color:#94a3b8;font-size:11px}
+.sound-btn{background:#facc15;border:2px solid #fff;font-size:18px;padding:6px 8px;border-radius:50%;cursor:pointer}
+.queue-badge{background:#22c55e;color:white;font-size:11px;font-weight:800;padding:6px 10px;border-radius:20px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.queue-badge b{background:#0f172a;color:#22d3ee;border-radius:50%;padding:1px 6px;font-size:11px}
+.queue-badge.bump{animation:bump .3s}
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+.hero{background:linear-gradient(135deg,#06b6d4,#2563eb);border-radius:20px;padding:18px;text-align:center;margin-top:12px}
+h2.sec{margin:16px 0 10px;font-size:18px}
+.card{background:#1e293b;border-radius:16px;padding:14px;margin-bottom:10px}
+.card h3{font-size:17px}
+.card p{color:#cbd5e1;font-size:13px;margin:6px 0 8px;line-height:1.4}
+.price{font-size:22px;font-weight:800;color:#22d3ee;background:#0f172a;padding:10px;border-radius:10px;text-align:center;margin-top:8px;cursor:pointer}
+.price:active{transform:scale(.97)}
+.price.shake{animation:shake .3s}
+.fly-price{position:fixed;z-index:999;background:#22d3ee;color:#0f172a;font-weight:900;padding:6px 10px;border-radius:8px;font-size:16px;pointer-events:none;transition:all .4s ease-in}
+.tuu-text{position:fixed;z-index:1001;background:#facc15;color:#000;font-weight:900;font-size:18px;padding:6px 12px;border-radius:16px;pointer-events:none;animation:tuuPop .6s ease-out forwards}
+.features{font-size:12px;color:#94a3b8;margin:6px 0}
+.btn{display:block;text-align:center;background:#22c55e;color:white;text-decoration:none;padding:12px;border-radius:12px;font-weight:800;font-size:15px;margin-top:10px;border:none;width:100%}
+.btn.blue{background:#2563eb}
+.btn.gold{background:#f59e0b;color:#0f172a}
+label{font-size:12px;color:#94a3b8;display:block;margin:8px 0 5px}
+select,input,textarea{width:100%;padding:11px;border-radius:10px;border:none;background:#0f172a;color:white;font-size:15px}
+textarea{min-height:70px}
+.loyalty{background:#f59e0b;text-align:center}
+.check{display:flex;gap:8px;align-items:center;background:#0f172a;padding:9px;border-radius:8px;margin-top:5px;font-size:13px}
+.queue-item{background:#0f172a;padding:10px;border-radius:10px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.queue-num{background:#06b6d4;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.stars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.star{font-size:38px;cursor:pointer;filter:grayscale(1);opacity:.5}
+.star.active{filter:grayscale(0);opacity:1}
+.review{background:#0f172a;padding:10px;border-radius:10px;margin-top:6px}
+.review small{color:#94a3b8}
+.qr-box{background:white;border-radius:14px;padding:14px;text-align:center;margin-top:8px}
+.qr-box img{width:160px;height:160px}
+.qr-box p{color:#0f172a !important;font-weight:700;margin-top:6px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.quick-btn{background:#1e293b;border:none;color:white;padding:12px;border-radius:14px;text-align:center}
+.quick-btn span{font-size:24px;display:block}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex;padding:8px 6px;z-index:500;flex-shrink:0}
+.tab{flex:1;background:none;border:none;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:5px 0;border-radius:10px}
+.tab span{font-size:20px}
+.tab.active{color:white;background:#0f172a}
+.thankyou{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.thankyou.show{display:flex}
+.thank-card{background:#1e293b;border-radius:20px;padding:24px 18px;animation:popIn .3s ease;position:relative;overflow:hidden;max-width:330px;width:100%;text-align:center}
+.pop-star{position:absolute;font-size:24px;animation:popStar 1s ease-out forwards;pointer-events:none}
+#soundToast{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#22c55e;color:white;padding:8px 14px;border-radius:16px;font-weight:800;font-size:13px;z-index:1200;display:none}
+</style>
+</head>
+<body>
+<div id="soundToast">🔔 SOUND ON! Now tap a price!</div>
+<div id="splash">
+  <img class="splash-logo" src="https://i.ibb.co/XkdW0CCz/20261202-105253.jpg" alt="Etos Logo">
+  <h1>ETOS CAR WASH</h1>
+  <p>Shine Like New, Every Time ✨</p>
+  <p style="font-size:12px;margin-top:6px">📍 Makgakgapatse Village</p>
+  <div class="loader"><div></div></div>
+  <p style="font-size:11px;margin-top:18px;opacity:.9">Designed & Developed by</p>
+  <p style="font-size:15px;font-weight:800;margin-top:2px">👨‍💻 Manyemula Jonas</p>
+  <p style="font-size:10px;margin-top:4px;opacity:.7">© 2026 Etos Car Wash</p>
+</div>
+<div class="topbar">
+  <div style="display:flex;gap:10px;align-items:center">
+    <img class="top-logo" src="https://i.ibb.co/XkdW0CCz/20261202-105253.jpg" alt="Etos" loading="eager">
+    <div><h1>ETOS CAR WASH</h1><small>📍 Makgakgapatse • ⭐ <span id="avgRating">4.9</span> • <span id="reviewCount">128</span> reviews</small></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="sound-btn" id="soundBtn" onclick="enableSound()">🔔</button>
+    <div class="queue-badge" id="queueBadge">📅 Queue <b id="queueCount">2</b></div>
+  </div>
+</div>
+<div class="app-content" id="appContent">
+  <div id="enableSoundBox" style="background:#facc15;color:#000;border-radius:12px;padding:10px;text-align:center;margin-top:10px;cursor:pointer" onclick="enableSound()">
+    <b style="font-size:14px">🔔 TAP HERE TO TURN SOUND ON!</b><br>
+    <span style="font-size:12px">Tap once, then tap any price — you will hear DING! ✨</span>
+  </div>
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <img class="sticker-logo" src="https://i.ibb.co/XkdW0CCz/20261202-105253.jpg" alt="Etos Car Wash Logo" onclick="showTuu(this); playTuu()" loading="eager">
+      <div style="font-size:22px;margin-top:4px">💦 💧 💦</div>
+      <h2 style="font-size:20px;margin-top:4px">Shine Like New!</h2>
+      <p>Fast • Affordable • Trusted in Makgakgapatse</p>
+      <p style="background:rgba(255,255,255,.2);display:inline-block;padding:5px 10px;border-radius:16px;font-weight:700;margin-top:6px;font-size:13px">Open Today: 08:00 - 18:00</p>
+      <p style="background:#f59e0b;color:#000;display:block;padding:6px 10px;border-radius:12px;font-weight:800;margin-top:8px;font-size:13px">💰 BOOKING FEE: R25 — Secures Your Spot!</p>
+    </div>
+    <p style="text-align:center;font-size:12px;color:#22d3ee;margin-top:8px">👆 Tap a price — DING! ✨ — Tap 🔔 first to allow sound</p>
+    <div class="quick-grid">
+      <button class="quick-btn" onclick="goPage('book')"><span>📅</span><b>Book Wash</b></button>
+      <button class="quick-btn" onclick="goPage('rate')"><span>⭐</span><b>Rate Us</b></button>
+      <button class="quick-btn" onclick="goPage('qr')"><span>📷</span><b>QR Code</b></button>
+      <button class="quick-btn" onclick="goPage('fleet')"><span>🚐</span><b>Fleet Deal</b></button>
+    </div>
+    <h2 class="sec">✨ Choose Your Wash - TAP PRICE!</h2>
+    <div class="card">
+      <h3>⚡ Express Wash</h3><p>Quick outside wash & dry.</p>
+      <div class="features">⏱ 20 mins • Exterior • Tyres • Windows</div>
+      <div class="price" data-pack="Express Wash - R60" data-price="60">R60 • TAP ME 👆</div>
+      <span class="booking-fee-tag">+ R25 Booking Fee = R85 Total</span>
+    </div>
+    <div class="card">
+      <h3>🚗 Full Wash - Small Car</h3><p>Inside + Outside, vacuum, dash & tyres.</p>
+      <div class="features">⏱ 35 mins • Interior Vacuum • Dashboard</div>
+      <div class="price" data-pack="Full Wash - R80" data-price="80">R80 • TAP ME 👆</div>
+      <span class="booking-fee-tag">+ R25 Booking Fee = R105 Total</span>
+    </div>
+    <div class="card">
+      <h3>🛻 Bakkie / SUV Wash</h3><p>Big car? No problem.</p>
+      <div class="features">⏱ 45 mins • Full Interior • Exterior</div>
+      <div class="price" data-pack="Bakkie / SUV - R120" data-price="120">R120 • TAP ME 👆</div>
+      <span class="booking-fee-tag">+ R25 Booking Fee = R145 Total</span>
+    </div>
+    <div class="card" style="border:2px solid #f59e0b">
+      <h3>👑 Full Valet - VIP</h3><p>Seats, carpets, engine, polish & freshener.</p>
+      <div class="features">⏱ 1hr 30 mins • Deep Clean • Polish</div>
+      <div class="price" data-pack="Full Valet - R250" data-price="250" style="color:#f59e0b">R250 • TAP ME 👆</div>
+      <span class="booking-fee-tag">+ R25 Booking Fee = R275 Total</span>
+    </div>
+    <div class="card loyalty"><h3>🎁 LOYALTY DEAL</h3><p style="color:white">Wash 5 times, 6th wash is FREE! (Booking Fee Still Applies)</p></div>
+    <h2 class="sec">🔧 Free Maintenance Check</h2>
+    <div class="card">
+      <div class="check">🛞 <b>Tyres</b> - Pressure & wear</div>
+      <div class="check">💧 <b>Water & Coolant</b></div>
+      <div class="check">🛢️ <b>Oil</b></div>
+      <div class="check">💡 <b>Lights</b></div>
+      <div class="check">🧲 <b>Battery</b></div>
+    </div>
+    <div class="dev-badge">
+      <div style="font-size:26px">👨‍💻</div>
+      <b>Designed & Developed by</b><br>
+      <span style="font-size:18px;font-weight:900">Manyemula Jonas</span><br>
+      <span>Etos Car Wash App • Makgakgapatse • 2026</span>
+    </div>
+    <div class="dev-footer">
+      <b>ETOS CAR WASH</b><br>
+      <span class="dev-name">Designed & Developed by Manyemula Jonas</span><br>
+      © 2026 All Rights Reserved • Makgakgapatse Village
+    </div>
+  </div>
+  <div id="page-book" class="page">
+    <h2 class="sec">📅 Book Your Spot In The Queue</h2>
+    <div class="card">
+      <p style="background:#f59e0b;color:#000;padding:10px;border-radius:10px;font-weight:800;text-align:center;font-size:13px">💰 BOOKING FEE: R25 — Pay to secure your spot!<br><span style="font-weight:400;font-size:12px">Your spot is NOT saved until you pay R25</span></p>
+      <label>Your Name</label><input id="name" placeholder="e.g. Thabo">
+      <label>Number Plate 🚗 *Required</label><input id="plate" placeholder="e.g. ABC 123 L" style="text-transform:uppercase">
+      <label>Car Type</label><select id="car"><option>Small Car</option><option>Bakkie / SUV</option><option>Taxi / Kombi</option><option>Motorbike</option></select>
+      <label>Package</label><select id="pack" onchange="updateTotal()"><option value="60">Express Wash - R60</option><option value="80">Full Wash - R80</option><option value="120">Bakkie / SUV - R120</option><option value="250">Full Valet - R250</option></select>
+      <label>When?</label><select id="when"><option>Now - Coming Now</option><option>Today - Later</option><option>Tomorrow Morning</option><option>Tomorrow Afternoon</option></select>
+      <label>How will you pay Booking Fee?</label><select id="payMethod"><option>Cash on Arrival (Pay R25 when you arrive)</option><option>EFT / Bank Transfer - Ask Etos for details</option><option>WhatsApp - I will send proof</option></select>
+      <div class="fee-box">
+        <div class="fee-row"><span>Wash Package:</span><span id="feeWash">R60</span></div>
+        <div class="fee-row"><span>Booking Fee (Secures Spot):</span><span>R25</span></div>
+        <div class="fee-row total"><span>TOTAL TO PAY:</span><b id="feeTotal">R85</b></div>
+        <div class="fee-note">💡 R25 Booking Fee is included in total. You pay R25 now to book, rest on arrival.</div>
+      </div>
+      <button class="btn blue" onclick="bookCustom()">📲 Book & Join Queue — Pay R25 Booking Fee</button>
+      <p id="error" style="color:#f87171;font-size:13px;margin-top:8px;display:none">⚠️ Please enter your Number Plate!</p>
+    </div>
+    <h2 class="sec">📋 Today's Queue</h2>
+    <div class="card"><div id="queueList">
+      <div class="queue-item"><div style="display:flex;gap:10px;align-items:center"><div class="queue-num">1</div><div><b>NOW WASHING</b><br><span style="font-size:12px;color:#94a3b8">Plate: JHJ 456 L • Full Wash • ✅ R25 Paid</span></div></div><span style="color:#22c55e;font-weight:700;font-size:12px">● WASHING</span></div>
+      <div class="queue-item"><div style="display:flex;gap:10px;align-items:center"><div class="queue-num">2</div><div><b>NEXT</b><br><span style="font-size:12px;color:#94a3b8">Plate: KLM 789 L • Express • ✅ R25 Paid</span></div></div><span style="color:#f59e0b;font-weight:700;font-size:12px">WAITING</span></div>
+    </div></div>
+    <div class="dev-footer"><b>ETOS CAR WASH</b><br><span class="dev-name">Designed & Developed by Manyemula Jonas</span><br>© 2026 All Rights Reserved</div>
+  </div>
+  <div id="page-rate" class="page">
+    <h2 class="sec">⭐ Rate Us - We Love Feedback!</h2>
+    <div class="card" style="text-align:center;border:2px solid #f59e0b">
+      <img class="sticker-logo" src="https://i.ibb.co/XkdW0CCz/20261202-105253.jpg" alt="Etos" style="width:80px;height:80px" loading="lazy">
+      <h3>How was your wash today?</h3><p>Tap the stars below!</p>
+      <div class="stars"><span class="star" onclick="setRating(1)">⭐</span><span class="star" onclick="setRating(2)">⭐</span><span class="star" onclick="setRating(3)">⭐</span><span class="star" onclick="setRating(4)">⭐</span><span class="star" onclick="setRating(5)">⭐</span></div>
+      <p id="ratingText" style="color:#f59e0b;font-weight:700">Tap a star to rate ✨</p>
+      <label style="text-align:left">Your Name</label><input id="reviewName" placeholder="e.g. Thabo">
+      <label style="text-align:left">Your Comment 💬</label><textarea id="reviewComment" placeholder="e.g. My car is shining like new!"></textarea>
+      <button class="btn gold" onclick="submitReview()">✨ Submit My Review</button>
+      <p id="reviewError" style="color:#f87171;font-size:13px;display:none;margin-top:8px">⚠️ Please tap a star first!</p>
+      <div style="text-align:left;margin-top:14px"><b>Recent Reviews:</b><div id="reviewList">
+        <div class="review"><b>⭐⭐⭐⭐⭐ Maria M.</b><br><small>My taxi is shining! Customers love it. - 2 days ago</small></div>
+        <div class="review"><b>⭐⭐⭐⭐⭐ Kabelo R.</b><br><small>Fast, friendly, my bakkie looks brand new! - 4 days ago</small></div>
+      </div></div>
+    </div>
+    <div class="dev-footer"><b>ETOS CAR WASH</b><br><span class="dev-name">Designed & Developed by Manyemula Jonas</span><br>© 2026 All Rights Reserved</div>
+  </div>
+  <div id="page-qr" class="page">
+    <h2 class="sec">📷 Scan To Book - Quick QR</h2>
+    <div class="card" style="text-align:center">
+      <img class="sticker-logo" src="https://i.ibb.co/XkdW0CCz/20261202-105253.jpg" alt="Etos" style="width:90px;height:90px" loading="lazy">
+      <p>Scan with your camera to WhatsApp Etos instantly!</p>
+      <div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://wa.me/27608753952?text=Hi%20Etos!%20I%20want%20to%20book%20a%20car%20wash%20-%20Booking%20Fee%20R25" alt="QR" loading="lazy"><p>📲 SCAN ME - ETOS CAR WASH</p><p style="font-weight:400 !important;font-size:12px;color:#64748b !important">Booking Fee R25 Secures Your Spot</p></div>
+      <a class="btn blue" href="https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=https://wa.me/27608753952?text=Hi%20Etos!%20I%20want%20to%20book%20a%20car%20wash%20-%20Booking%20Fee%20R25" target="_blank">⬇️ Download QR For Printing</a>
+      <button class="btn" onclick="shareApp()">📤 Share This App on WhatsApp Status</button>
+    </div>
+    <div class="dev-footer"><b>ETOS CAR WASH</b><br><span class="dev-name">Designed & Developed by Manyemula Jonas</span><br>© 2026 All Rights Reserved</div>
+  </div>
+  <div id="page-fleet" class="page">
+    <h2 class="sec">🚐 Taxi, Bus & Fleet - Monthly Deal</h2>
+    <div class="card" style="border:2px solid #22c55e">
+      <h3>💼 FLEET CONTRACT - Save Money!</h3><p>Own 2+ taxis? Fixed monthly price, priority queue! No Booking Fee for Fleet Members!</p>
+      <div class="price" data-pack="Fleet - From R800" data-price="800">From R800 / month 👆</div>
+      <span class="booking-fee-tag" style="background:#22c55e;color:white">✅ NO R25 BOOKING FEE FOR FLEET!</span>
+      <label>Your Name / Company</label><input id="fleetName" placeholder="e.g. Thabo Taxis">
+      <label>How many vehicles?</label><select id="fleetCount"><option>2 - 3 Vehicles</option><option>4 - 5 Vehicles</option><option>6 - 10 Vehicles</option><option>10+ Vehicles - Bus Fleet</option></select>
+      <label>Vehicle Type</label><select id="fleetType"><option>Taxi / Kombi</option><option>Bus</option><option>Bakkie Fleet</option><option>Mixed Fleet</option></select>
+      <button class="btn" onclick="bookFleet()">📲 Request Fleet Proposal</button>
+    </div>
+    <div class="dev-footer"><b>ETOS CAR WASH</b><br><span class="dev-name">Designed & Developed by Manyemula Jonas</span><br>© 2026 All Rights Reserved</div>
+  </div>
+</div>
+<div class="tabbar">
+  <button class="tab active" id="tab-home" onclick="goPage('home')"><span>🏠</span>Home</button>
+  <button class="tab" id="tab-book" onclick="goPage('book')"><span>📅</span>Book</button>
+  <button class="tab" id="tab-rate" onclick="goPage('rate')"><span>⭐</span>Rate Us</button>
+  <button class="tab" id="tab-qr" onclick="goPage('qr')"><span>📷</span>QR Code</button>
+  <button class="tab" id="tab-fleet" onclick="goPage('fleet')"><span>🚐</span>Fleet</button>
+</div>
+<div class="thankyou" id="thankYouPopup">
+  <div class="thank-card" id="thankCard">
+    <div style="font-size:56px">🎉</div>
+    <h2 style="margin:8px 0">THANK YOU! 🙏</h2>
+    <div id="thankStars" style="font-size:28px;margin:6px 0">⭐⭐⭐⭐⭐</div>
+    <p>Thank you for rating Etos Car Wash!<br>Come back soon - Shine Like New! ✨🚗💦</p>
+    <p style="font-size:11px;color:#94a3b8;margin-top:10px">App by Manyemula Jonas</p>
+    <button class="btn gold" onclick="closeThankYou()">✅ Awesome! Close</button>
+  </div>
+</div>
+<script>
+setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); }, 1200);
+var appContent = document.getElementById('appContent');
+var scrollTimer;
+appContent.addEventListener('scroll', function(){
+  appContent.classList.add('scrolling');
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(function(){ appContent.classList.remove('scrolling'); }, 150);
+}, {passive:true});
+var BOOKING_FEE = 25;
+function updateTotal(){
+  var packSelect = document.getElementById('pack');
+  var washPrice = parseInt(packSelect.value) || 60;
+  var total = washPrice + BOOKING_FEE;
+  document.getElementById('feeWash').textContent = 'R' + washPrice;
+  document.getElementById('feeTotal').textContent = 'R' + total;
+  return {wash:washPrice, total:total};
+}
+updateTotal();
+var audioCtx = null;
+var soundUnlocked = false;
+function enableSound(){
+  soundUnlocked = true;
+  document.getElementById('soundBtn').textContent = '🔔';
+  document.getElementById('enableSoundBox').style.display = 'none';
+  try{ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } if(audioCtx.state === 'suspended'){ audioCtx.resume(); } }catch(e){}
+  var toast = document.getElementById('soundToast');
+  toast.style.display = 'block'; setTimeout(()=> toast.style.display='none', 1500);
+  playTuu();
+}
+function showTuu(el){
+  var r = el.getBoundingClientRect();
+  var t = document.createElement('div');
+  t.className = 'tuu-text'; t.textContent = 'DING! ✨';
+  t.style.left = (r.left + r.width/2 - 45) + 'px'; t.style.top = (r.top - 5) + 'px';
+  document.body.appendChild(t); setTimeout(()=> t.remove(), 600);
+}
+function playTuu(){
+  try{
+    if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+    if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+    var t = audioCtx.currentTime;
+    [880, 1174.66].forEach(function(freq, i){
+      var o = audioCtx.createOscillator(); var g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, t + i*0.1);
+      g.gain.setValueAtTime(0.0001, t + i*0.1);
+      g.gain.exponentialRampToValueAtTime(0.3, t + i*0.1 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i*0.1 + 0.5);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t + i*0.1); o.stop(t + i*0.1 + 0.55);
+    });
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate(15);
+}
+var queueCount = 2;
+document.querySelectorAll('.price').forEach(function(price){
+  price.addEventListener('click', function(){
+    if(!soundUnlocked){ enableSound(); }
+    showTuu(price); playTuu();
+    price.classList.remove('shake'); void price.offsetWidth; price.classList.add('shake');
+    var rect = price.getBoundingClientRect(); var badge = document.getElementById('queueBadge').getBoundingClientRect();
+    var fly = document.createElement('div'); fly.className='fly-price'; fly.textContent = price.textContent;
+    fly.style.left = rect.left+'px'; fly.style.top = rect.top+'px'; document.body.appendChild(fly);
+    setTimeout(function(){ fly.style.left = (badge.left+10)+'px'; fly.style.top = (badge.top+5)+'px'; fly.style.transform='scale(0.2)'; fly.style.opacity='0.2'; },20);
+    setTimeout(function(){ fly.remove(); queueCount++; document.getElementById('queueCount').textContent = queueCount; var b = document.getElementById('queueBadge'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); var pack = price.getAttribute('data-pack'); var packPrice = price.getAttribute('data-price'); if(pack){ goPage('book'); var sel = document.getElementById('pack'); for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value == packPrice){ sel.selectedIndex = i; break; } } updateTotal(); } },400);
+    setTimeout(function(){ price.classList.remove('shake') },300);
+  });
+});
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=> p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=> t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  appContent.scrollTop = 0;
+  playTuu();
+}
+function shareApp(){ playTuu(); let msg = "🚗💦 ETOS CAR WASH APP - Makgakgapatse Village!\n\nBook your wash, join queue, rate us & scan QR!\nBooking Fee: R25 secures your spot!\n\nApp Designed & Developed by Manyemula Jonas\n\n👉 https://wa.me/27608753952?text=Hi%20Etos!%20I%20want%20the%20App\n\nShine Like New! ✨"; window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"); }
+let currentRating = 0; let totalReviews = 128;
+function setRating(n){ playTuu(); currentRating = n; document.querySelectorAll('.star').forEach((s,i)=>{ if(i<n) s.classList.add('active'); else s.classList.remove('active'); }); let texts = ["","😔 1 Star - Sorry!","😐 2 Stars - Tell us how to improve","🙂 3 Stars - Good!","😄 4 Stars - Great! Thank you!","🤩 5 Stars - AMAZING!"]; document.getElementById('ratingText').innerText = texts[n]; document.getElementById('reviewError').style.display = "none"; }
+function submitReview(){ if(currentRating === 0){ document.getElementById('reviewError').style.display = "block"; return; } playTuu(); let name = document.getElementById('reviewName').value.trim() || "Happy Customer"; let comment = document.getElementById('reviewComment').value.trim() || "Great wash! Shine like new!"; let stars = "⭐".repeat(currentRating); let div = document.createElement('div'); div.className='review'; div.innerHTML = '<b>'+stars+' '+name+'</b><br><small>'+comment+' - Just now</small>'; document.getElementById('reviewList').prepend(div); totalReviews++; document.getElementById('reviewCount').innerText = totalReviews; document.getElementById('thankStars').innerText = stars; document.getElementById('thankYouPopup').classList.add('show'); let card = document.getElementById('thankCard'); for(let i=0;i<10;i++){ let s = document.createElement('div'); s.className='pop-star'; s.innerText = ['⭐','✨','🎉','💦','🚗'][Math.floor(Math.random()*5)]; s.style.left = (Math.random()*80+10)+'%'; s.style.bottom='20px'; s.style.animationDelay=(Math.random()*0.3)+'s'; card.appendChild(s); setTimeout(()=> s.remove(),1100); } currentRating=0; document.querySelectorAll('.star').forEach(s=> s.classList.remove('active')); document.getElementById('ratingText').innerText="Tap a star to rate ✨"; document.getElementById('reviewName').value=""; document.getElementById('reviewComment').value=""; }
+function closeThankYou(){ document.getElementById('thankYouPopup').classList.remove('show'); }
+function bookFleet(){ playTuu(); let n = document.getElementById('fleetName').value.trim() || "Fleet Owner"; let count = document.getElementById('fleetCount').value; let type = document.getElementById('fleetType').value; let msg = "Hi Etos Car Wash! 🚐 FLEET PROPOSAL REQUEST\n\nName / Company: "+n+"\nVehicles: "+count+"\nType: "+type+"\nNote: Fleet = NO R25 Booking Fee"; window.open("https://wa.me/27608753952?text=" + encodeURIComponent(msg), "_blank"); }
+function bookCustom(){ playTuu(); let n = document.getElementById('name').value.trim() || "Customer"; let plate = document.getElementById('plate').value.trim(); let err = document.getElementById('error'); if(!plate){ err.style.display="block"; document.getElementById('plate').focus(); return; } err.style.display="none"; let c = document.getElementById('car').value; let packText = document.getElementById('pack').options[document.getElementById('pack').selectedIndex].text; let w = document.getElementById('when').value; let pay = document.getElementById('payMethod').value; let totals = updateTotal(); let msg = "Hi Etos Car Wash! 🚗 NEW BOOKING - BOOKING FEE R25\n\nName: "+n+"\nNumber Plate: "+plate.toUpperCase()+"\nCar: "+c+"\nPackage: "+packText+"\nWhen: "+w+"\nPayment: "+pay+"\n\n💰 PRICE BREAKDOWN:\nWash: R"+totals.wash+"\nBooking Fee: R25\nTOTAL: R"+totals.total+"\n\nI will pay R25 Booking Fee to secure my spot!"; window.open("https://wa.me/27608753952?text=" + encodeURIComponent(msg), "_blank"); let list = document.getElementById('queueList'); let count = list.children.length + 1; let div = document.createElement('div'); div.className='queue-item'; div.innerHTML = '<div style="display:flex;gap:10px;align-items:center"><div class="queue-num">'+count+'</div><div><b>'+n+'</b><br><span style="font-size:12px;color:#94a3b8">Plate: '+plate.toUpperCase()+' • '+packText+' • Total R'+totals.total+' • ✅ R25 Fee</span></div></div><span style="color:#22d3ee;font-weight:700;font-size:12px">YOU</span>'; list.appendChild(div); alert("✅ Booked! Total R" + totals.total + " (Wash R" + totals.wash + " + Booking Fee R25). Your plate " + plate.toUpperCase() + " is in the queue!"); }
+</script>
+</body>
+</html>
